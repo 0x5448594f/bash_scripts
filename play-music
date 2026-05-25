@@ -1,0 +1,70 @@
+#!/bin/bash
+
+options=( Album Title Artist )
+append_or_not=( Add Clear )
+
+clear_music() {
+    mpc clear
+}
+
+need_clear() {
+    result=$( printf "%s\n" "${append_or_not[@]}" | dmenu -i -l 2 )
+    [ $? = 0 ] || exit
+
+    case $result in
+        Add) ;;
+
+        Clear)
+            clear_music
+            ;;
+    esac
+}
+
+play_album() {
+    choice=$( mpc list album | dmenu -i -l 5 )
+    [ $? = 0 ] || exit
+
+    need_clear
+    mpc search album "$choice" | mpc add
+}
+
+play_title() {
+    choice=$( mpc list title | dmenu -i -l 5 )
+    [ $? = 0 ] || exit
+
+    need_clear
+
+    mpc search title "$choice" | mpc add
+}
+
+play_artist() {
+    choice=$( mpc list artist | dmenu -i -l 5 )
+    [ $? = 0 ] || exit
+
+    need_clear
+
+    mpc search artist "$choice" | mpc add
+}
+
+what_play() {
+    choice=$( printf "%s\n" "${options[@]}" | dmenu -i -l 5 )
+    [ $? = 0 ] || exit
+    
+    case $choice in 
+        Album) 
+            play_album
+            ;;
+
+        Title)
+            play_title
+            ;;
+
+        Artist)
+            play_artist
+            ;;
+    esac
+
+    mpc play
+}
+
+what_play
